@@ -10,7 +10,7 @@ web
 
 Plain static HTML/CSS, chosen by the owner, with a dependency-free build script (`build.mjs`) and web components for filtering and pagination (requested 2026-12-29).
 
-The current site is built with Hugo 0.158.0 and served through Micro.blog, so this is a change of stack. The intended host is Cloudflare Pages (stated 2026-12-29).
+The previous site was built with Hugo 0.158.0 and served through Micro.blog. Hosted on Cloudflare Workers (Worker `blog`), which builds and publishes each push to `main` (since 2026-12-29).
 
 ## Users
 
