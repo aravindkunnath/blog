@@ -9,11 +9,13 @@ Don't change `slug` or `date` on published posts: links and feed readers depend 
 
 Each build regenerates the home page, tag pages, archive, `feed.xml`, `feed.json` and sitemap.
 
-## Deploy (Cloudflare Pages, direct upload)
-    node build.mjs
-    npx wrangler pages deploy dist --project-name aravindkunnath --branch main
+## Deploy (Cloudflare Workers Builds)
+Once the repository is connected, every push to `main` builds and publishes.
+Keep unfinished posts on another branch.
 
-Preview address: https://aravindkunnath.pages.dev
+- Build command: `node build.mjs`
+- Deploy command: `npx wrangler deploy`
+- Settings: `wrangler.jsonc`
 
 ## Cross-post
 Publish (deploy) first, then:
