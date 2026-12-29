@@ -1,0 +1,72 @@
+<!--
+title: The Last Unassisted Generation
+date: 2026-01-14T16:20:23-05:00
+slug: the-last-unassisted-generation
+tags: ai
+-->
+<p>The introduction of AI-assisted and Agentic coding makes me think about the history of agriculture, specifically the shift toward monocultures.</p>
+<p>By increasing harvesting efficiency to feed billions and being successful at it, we removed the genetic diversity that crops achieved through thousands of years of adaptation. By optimizing for yield, profit, and predictability, we traded off adaptability, resilience, and diversity. When the Irish Potato Famine struck, a million people died because a single cultivar couldn&rsquo;t resist a pathogen.</p>
+<p>We optimized for what we could measure—yield and velocity—and lost what we couldn&rsquo;t: the distributed knowledge of millions of farmers making small, careful selections over generations.</p>
+<p>We are doing it again. This time, with how we think.</p>
+<h2 id="the-flattening-of-understanding">The Flattening of Understanding</h2>
+<p>In a previous post, I wrote about how <a href="https://akdev.blog/your-application-needs-different-zones-for-different-levels-of-understanding">your application needs different zones for different levels of understanding</a>. I argued that we must protect the &ldquo;Core&rdquo; of our systems—the parts where we require absolute clarity—while allowing the &ldquo;Edge&rdquo; to be experimental and volatile.</p>
+<p>AI is effectively <strong>flattening these zones.</strong> Because AI can generate code for the &ldquo;Core&rdquo; as easily as it can for a &ldquo;Feature Toggle,&rdquo; it creates an illusion that we understand both equally. It allows us to build the foundation of our systems using the same low-friction, low-understanding methods we usually reserve for prototypes.</p>
+<h2 id="the-paradox-of-velocity">The Paradox of Velocity</h2>
+<p>AI is extraordinary at accelerating what you know <em>and</em> what you don&rsquo;t know. It generates code faster than we can build the mental models to evaluate it. This creates a dangerous inversion: <strong>As the time to generate code shortens, the feedback loop between mistake and consequence actually lengthens.</strong></p>
+<p>In the past, the speed of writing code was throttled by the speed of understanding it. If you didn&rsquo;t understand the logic, you couldn&rsquo;t write the syntax. You felt the friction immediately.</p>
+<p>Today, we get instant gratification—code compiles, tests pass, CI is green. But we get delayed comprehension. The bug surfaces in production, weeks later, in ways that obscure causation. Short-term success breeds long-term fragility.</p>
+<p>I saw this play out recently. A developer followed TDD, wrote tests, and got green lights. The AI-generated code was syntactically perfect and worked flawlessly in local development.</p>
+<p>But the AI had made a subtle error: it stored temporary state in a local variable. In an ephemeral, containerized environment, that state vanishes the moment the pod scales or restarts. Because the generation was so fast, and the code looked so &ldquo;right&rdquo; (even to human reviewers scanning for syntax rather than architecture), more PRs were merged on top of it.</p>
+<p>This is a textbook example of <strong>Doyle&rsquo;s Catch</strong>.</p>
+<p>Named after engineer John Doyle, the concept warns that as our tools for simulation and modeling become more powerful, the gap between a successful &ldquo;demonstration&rdquo; (local dev) and the real world (production) actually widens and becomes harder to see.</p>
+<p>AI makes the &ldquo;demonstration&rdquo; phase trivial. We can generate code that passes tests and looks correct in seconds. But because the generation was so effortless, we assume the bridge to the real world is equally solid. It isn&rsquo;t. The AI optimized for the idealized environment of the prompt, not the hostile reality of the real world systems.</p>
+<h2 id="the-ironies-of-automation">The Ironies of Automation</h2>
+<p>In systems engineering, the <strong>Ironies of Automation</strong> teach us that the more reliable an automated system becomes, the more crucial the human operator becomes for the rare moments it fails.</p>
+<p>When AI fails, it doesn&rsquo;t fail like a human. It doesn&rsquo;t get &ldquo;tired&rdquo;; it hallucinates with confidence. It creates solutions that violate unstated architectural constraints—the &ldquo;invisible foundations&rdquo; that live only in the mental models of the engineers.</p>
+<p>If nobody in the room has the manual &ldquo;tracing&rdquo; skills to diagnose these failures without the tool that created them, the failure will cascade. We are effectively creating a &ldquo;Cognitive Lock-in,&rdquo; where we are dependent on the vendor not just for the tools, but for the thought process itself.</p>
+<h2 id="the-responsibility-of-the-bridge">The Responsibility of the Bridge</h2>
+<p>I am part of the last generation of engineers who developed entirely without AI. We learned through friction. We broke things and read cryptic error messages. It wasn&rsquo;t that our code was inherently &ldquo;better&rdquo;—we wrote plenty of spaghetti—but the high cost of iteration forced us to build &ldquo;Zones of Understanding&rdquo; in our heads. We <em>had</em> to simulate the system mentally because we couldn&rsquo;t just regenerate it.</p>
+<p>In the new reality, these zones of understanding are fading. I am afraid that our solution to the pressure of AI is to &ldquo;rewrite code&rdquo; every single time because we no longer understand the existing codebase enough to refactor it. That is not a sustainable model; we will never catch up to the pace at which negative feedback loops occur.</p>
+<p>Once the pre-AI generation retires, the instinct for &ldquo;architectural smell&rdquo;—the ability to look at a piece of code and know it will cause a crisis in six months—doesn&rsquo;t automatically transfer. It only survives if we create intentional &ldquo;Seed Vaults&rdquo; of knowledge.</p>
+<h2 id="what-this-looks-like-practically">What This Looks Like Practically</h2>
+<p>We can&rsquo;t withstand the economic pressure to fully slow down. But we can design systems that restore essential feedback loops without abandoning AI&rsquo;s benefits.</p>
+<p><strong>1. Staged AI Access (Calibrating for Risk)</strong></p>
+<p>This needs the lens of risk management, and not gatekeeping or privileges.</p>
+<ul>
+<li>
+<p><strong>Entry Level (Spec-First):</strong> You cannot generate the solution until you can articulate the problem. Write the spec and decompose the data flow manually <em>before</em> engaging the AI.</p>
+</li>
+<li>
+<p><strong>Senior Level (Resilience Ownership):</strong> Unrestricted AI use, but you carry the burden of the team&rsquo;s comprehension. If you ship complex, AI-generated patterns that your team cannot debug or make sense of, that velocity was borrowed, not earned.</p>
+</li>
+</ul>
+<p><strong>2. Comprehension Gates</strong></p>
+<p>Before merging AI-generated code, the author must be able to:</p>
+<ul>
+<li>
+<p>Explain the flow of information, data and decisions in their own words.</p>
+</li>
+<li>
+<p>Identify the most likely failure mode.</p>
+</li>
+<li>
+<p>Describe the recovery plan if it fails in production. If you can&rsquo;t do this, you don&rsquo;t understand the code well enough to ship it.</p>
+</li>
+</ul>
+<p><strong>3. The &ldquo;Manual Override&rdquo; Drill</strong></p>
+<p>At least once a quarter, run an entire sprint (or a specific critical feature) without AI assistance. Managers often push back on this due to velocity concerns. The counter-argument is simple: disaster recovery for augmented capabilities. If Github Copilot goes down, or we change vendors, or the model starts degrading, does the team grind to a halt? If yes, you are a security risk.</p>
+<p><strong>4. Failure Retrospectives with Context</strong></p>
+<p>When AI-generated code fails:</p>
+<ul>
+<li>
+<p>Document the prompt, the output, why it seemed right, and why it failed.</p>
+</li>
+<li>
+<p>Turn failures into teaching moments about <em>architecture and practices</em>, not just syntax.</p>
+</li>
+</ul>
+<p>Ideally, future models with persistent memory and project-level context will handle this &ldquo;context repair&rdquo; automatically. But until the tools can effectively articulate their own reasoning back to the team, our social systems must be stronger than our technical ones.</p>
+<h2 id="be-the-seed-vault">Be the Seed Vault</h2>
+<p>We may be the only ones who understand both worlds: the friction of the manual struggle and the speed of the augmented future. Our role is not to guard the past, but to secure the future.</p>
+<p>We must act as the bridge. We must ensure that as we move toward a world of &ldquo;instant code,&rdquo; we don&rsquo;t lose the &ldquo;earned understanding&rdquo; that keeps those systems standing. We must become the Seed Vaults—preserving the genetic diversity of thought required to survive the next famine.</p>
+<p><em>Note: Parts of this post were refined using Gemini and Claude to sharpen the articulation.</em></p>

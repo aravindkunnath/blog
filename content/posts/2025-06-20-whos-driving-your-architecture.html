@@ -1,0 +1,44 @@
+<!--
+title: Who's Driving Your Architecture?
+date: 2025-06-20T08:29:46-05:00
+slug: whos-driving-your-architecture
+tags: architecture, teams
+-->
+<p>Ask any architect who drives their technical decisions, and you&rsquo;ll hear the usual suspects: &ldquo;the product,&rdquo; &ldquo;the business,&rdquo; or &ldquo;the end-user.&rdquo;</p>
+<p>I believe they&rsquo;re all missing the most critical factor.</p>
+<p>End-users want working products. The business wants shipped features. Managers want predictable timelines. But there&rsquo;s one group that ultimately decides whether your architecture thrives or becomes technical debt: <strong>the development team</strong>.</p>
+<p>Your developers aren&rsquo;t just stakeholders—they&rsquo;re your architecture&rsquo;s true customers. And most architects are building systems their customers can&rsquo;t actually use.</p>
+<h2 id="the-vanilla-ice-cream-problem">The Vanilla Ice Cream Problem</h2>
+<p>No story captures this better than the classic industry tale of the vanilla ice cream car, for me.</p>
+<p>A man wrote to an American car company complaining that his car wouldn&rsquo;t start whenever he bought vanilla ice cream. Chocolate, strawberry, any other flavour—the car started fine. Just vanilla caused this problem.</p>
+<p>Most of the engineers in the company dismissed this as absurd. But one, an empathetic and curious engineer, decided to investigate. He accompanied the customer on his ice cream runs and discovered something subtle but critical: vanilla was the most popular flavour, so stores kept it at the front. Other flavours were stored in back and took longer to retrieve.</p>
+<p>The extra time for non-vanilla flavours let the engine cool down. The quick vanilla trips meant the engine was still hot, causing vapour lock—a known issue that prevented restart.</p>
+<p>The flavour was a red herring. The real problem was timing.</p>
+<p>This is what software architects face daily: teams bring you &ldquo;vanilla ice cream problems&rdquo;—confusing errors, unexpected pain points, workflows that seem irrational, vague requirements from another team. The reflex is dismissal: &ldquo;That&rsquo;s not how it&rsquo;s supposed to work&rdquo; or &ldquo;They just don&rsquo;t understand the design.&rdquo; or &ldquo;Just create another API&rdquo;</p>
+<p>But here&rsquo;s what the car engineer understood: <strong>assume they&rsquo;re not wrong; assume you&rsquo;re missing something.</strong></p>
+<h2 id="the-hidden-cost-of-developer-friction">The Hidden Cost of Developer Friction</h2>
+<p>The flaws that kill productivity don&rsquo;t show up in system diagrams or monitoring dashboards. They&rsquo;re invisible until you watch how developers actually work.</p>
+<p><strong>Cognitive Overload</strong>: When a simple change requires navigating six services, four layers of abstraction, and three different authentication schemes, developers burn mental energy just figuring out where to start. I&rsquo;ve watched senior engineers spend entire mornings tracing through code to understand a basic data flow.</p>
+<p><strong>Death by a Thousand Cuts</strong>: Cryptic error messages. Inconsistent naming conventions. Setup processes that require archaic knowledge of the past decisions. APIs that work differently than they&rsquo;re documented. Each small friction point seems minor, but together they create a development experience like assembling IKEA furniture—blindfolded, without an Allen key.</p>
+<p><strong>The Workaround Culture</strong>: When your architecture is hard to use, and team’s complaints unaddressed, teams stop complaining about the vanilla ice-cream runs—they adapt. They build shadow APIs. They duplicate functionality. They create one-off solutions that bypass your carefully designed interfaces. Team stop ordering vanilla flavour. This creates entropy, a slow decay that hollows out your system from the inside. And it could be happening right now in your codebase.</p>
+<p>You can measure this dysfunction. Track time-to-first-commit for new team members. Count &ldquo;house-keeping&rdquo; stories. Monitor backlog for tech debt. Monitor how often new services deviate from your patterns. Measure deployment times. Survey developers about their biggest daily frustrations. The invisible has visible footprints.</p>
+<h2 id="treating-architecture-as-a-product">Treating Architecture as a Product</h2>
+<p>The solution requires a fundamental mindset shift: <strong>treat your architecture like a product, with developers as your users.</strong></p>
+<p>This means usability matters as much as technical elegance. Here&rsquo;s how I would operationalize that:</p>
+<p><strong>Embed with Your Users</strong>: You can&rsquo;t ride shotgun with every team, but you can create touchpoints at scale. Run weekly office hours. You can&rsquo;t be in every sprint review, but you can create touchpoints. Occasionally pair-program on small features. Better yet, record yourself building something with your own architecture—narrate the steps, show the gotchas, invite collaboration. Let people see how it&rsquo;s actually supposed to work. Get in to the car with your customer.</p>
+<p><strong>Conduct User Research</strong>: Run developer experience surveys and interviews where you watch—don&rsquo;t explain, just observe—as developers use your systems. Where do they pause? What do they seek assistance for? What makes them swear under their breath? These moments reveal your architecture&rsquo;s true usability. Listen to your user&rsquo;s feedback.</p>
+<p><strong>Use Your Own Product</strong>: Build something real with your architecture regularly. Feel the pain directly. If you don&rsquo;t have bandwidth for this, rotate a &ldquo;developer-in-residence&rdquo; from one of your user teams into the architecture group for a few months. Let them bring their daily friction back to you with full context. You won&rsquo;t find the vanilla bug unless you taste it yourself.</p>
+<p><strong>Cultivate Internal Champions</strong>: Find engineers in your teams who deeply understand your architecture. These champions can relay context both ways—helping their teams use systems effectively while giving you ground-truth feedback about what&rsquo;s actually broken. They’re the ones who know when the vanilla flavour starts causing a mess in your system.</p>
+<h2 id="when-developers-and-architecture-conflict">When Developers and Architecture Conflict</h2>
+<p>This doesn&rsquo;t mean giving developers everything they ask for. Business constraints, security requirements, or scalability needs - they all require difficult trade-offs that create friction. The key is making those trade-offs transparent and providing sensible defaults for the common cases.</p>
+<p>When Netflix moved to microservices, they didn’t order teams to break up monoliths. They built tools that made microservices easier to deploy, monitor, and debug. They made it easy to adopt and let the teams decide when they are ready.</p>
+<p>When Stripe designed their API, they didn’t obsess over the purity of their REST-iness. They prioritized developer experience—making common operations simple, errors helpful, and the learning curve gentle. Their &ldquo;unorthodox&rdquo; API became a standard because it worked for real people building real applications.</p>
+<h2 id="redefining-success">Redefining Success</h2>
+<p>We need to abandon the notion that the best architecture is the one with the cleanest diagram or fewest moving parts. Those might be good architectures, but they&rsquo;re not necessarily useful architectures.</p>
+<p>A truly good architecture doesn&rsquo;t just work—it works <em>for people</em>. It empowers developers. It makes complex problems feel manageable. It turns architectural constraints into guardrails that help teams move faster, not walls that slow them down.</p>
+<p>Success of an architecture isn&rsquo;t measured by theoretical elegance. It&rsquo;s measured by how confidently and quickly teams can use your systems to solve the problems in front of them.</p>
+<h2 id="stop-dismissing-the-vanilla-ice-cream">Stop Dismissing the Vanilla Ice Cream</h2>
+<p>The next time a developer brings you a problem that seems irrational or misguided, resist the urge to explain why they&rsquo;re wrong. Instead, get curious. Get in the car with them. Watch them order vanilla ice-cream!</p>
+<p>Be curious and ask why the car won&rsquo;t start.</p>
+<p>Because the answer is rarely about the ice cream flavour. It&rsquo;s about the system you&rsquo;ve built—and whether it actually serves the people who have to use it every day.</p>
+<p>Your architecture&rsquo;s success depends entirely on their success. Start designing for it.</p>

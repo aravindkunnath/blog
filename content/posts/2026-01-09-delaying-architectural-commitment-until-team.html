@@ -1,0 +1,108 @@
+<!--
+title: Delaying architectural commitment until team understanding emerges
+date: 2026-01-09T16:36:41-05:00
+slug: delaying-architectural-commitment-until-team
+tags: architecture, teams
+-->
+<p>Two related problems that I have consistently seen in teams are</p>
+<ol>
+<li>
+<p>Architectural decisions made before understanding the domain become increasingly difficult to change. Technically, organizationally and psychologically difficult. Teams carry these decisions like a weight.</p>
+</li>
+<li>
+<p>This weight manifests as regret. Not the mild &lsquo;we could have done this better&rsquo; kind. The kind that slows teams down, creates friction, and makes every subsequent decision harder.</p>
+</li>
+</ol>
+<p>I&rsquo;ve also seen the inverse - teams that prioritize explicit learning over uncertainty or premature certainty are able to deliver smoothly. With such teams, the software and its evolution follows the path of the team&rsquo;s understanding. Much like Peter Naur&rsquo;s theory building, the shared mental model produces the system&rsquo;s attributes. Software in that sense is an emergent artifact.</p>
+<p>Following is one of many real-world project experiences that I have, where I actively learned about this.</p>
+<p>This was a project of 4 pairs of developers, and we had a somewhat rigid deadline of 3-4 months. Before I joined, the team and the architect decided to implement 3 services for a system - one for accepting messages, another one for sending out reports and the third one was a CRUD service for managing some configuration and metadata. Because of budget constraints and organizational policies around having a single writer for a single database instance, it was decided to use one database. Since the data consistency requirements were pretty strict, it was decided that the third service will be hosting an HTTP API and the other two services would use a synchronous API call to fetch/persist data. I inherited these decisions and watched the team struggle with them.</p>
+<p>It took us 3 months to complete all the initial requirements and go to production. Once it had gone into production, we started seeing some challenges with this architecture. In hindsight, the signals were there even before we went to production, but we were too busy getting things done. The challenges were</p>
+<ol>
+<li>
+<p>HTTP semantics was leaked into the model</p>
+</li>
+<li>
+<p>API calls took more than 300ms most of the times and we did not have any control over the overall API gateway setup</p>
+</li>
+<li>
+<p>When minor new requirements to add a few flags into the database came in, we had to start updating the models in all three services. We were already in a coupled deployments mode, so this was not going to fix much.</p>
+</li>
+<li>
+<p>The team was distributed and required increasingly more communication to synchronize changes.</p>
+</li>
+</ol>
+<p>We were learning that the architectural decisions of the past were biting us. All of this had taken around 3 months to build. And we were learning from our mistakes. But we had done something right, we had a pretty good handle on our testing. Our tests were largely behavioural. Though there were some meet-the-coverage tests, we had built a good suite of tests that we trusted on. A short internal discussion with the team screamed frustration around the way changes had to be done. And then I reframed it - &lsquo;What if those three months were learning? What can we do with that knowledge?&rsquo;. To all of us, the obvious option was &ldquo;remove the service that does not work for us&rdquo;. We did a back of the napkin estimation of what we would need to do to change the architecture, and rewrite/refactor the whole thing. I had by then introduced the concepts of feature flags from evolutionary architecture to the team, so we devised a case, a plan and estimated a timeline of 3 weeks to change everything.</p>
+<p>We had to convince leadership to approve a re-architecture of 3-month-old production code. Most organizations default to &ldquo;make it work&rdquo; rather than &ldquo;let&rsquo;s redo it&rdquo;. We presented the facts as follows</p>
+<ul>
+<li>
+<p>Every change takes 2 days instead of 2 hours due to coordination overhead</p>
+</li>
+<li>
+<p>APM shows that there is a consistent mean latency of more than 300ms . We have to address this before we scale up.</p>
+</li>
+<li>
+<p>We are here due to the policy, and we know a better way to address that policy</p>
+</li>
+<li>
+<p>We understand the problem and domain better now to solve this</p>
+</li>
+<li>
+<p>Feature flags is a guard rail and let us run both in parallel and roll back instantly&quot;</p>
+</li>
+</ul>
+<p>And in 3 weeks, we</p>
+<ol>
+<li>
+<p>removed the CRUD service entirely</p>
+</li>
+<li>
+<p>addressed the performance and scalability concerns</p>
+</li>
+<li>
+<p>unified the data models across the rest of the two services and had clear idea of which service is responsibility for what</p>
+</li>
+<li>
+<p>feature flagged the transition</p>
+</li>
+</ol>
+<p>3 weeks is all it took to change the approach to deploy it into production and in the fourth week we had switched the flag. Surprisingly, the team just knew what needed to be done. Since the organizational mandate to have one writer service had to be complied with, we designated the second service as the sole writer. The first service simply published messages to a topic rather than blocking on a synchronous HTTP call.</p>
+<p>Was the initial architecture wrong? Yea, it was. Could we have known it beforehand? I am not sure. Almost everything about the technology, except some of the org policies, the team knew and were highly skilled at. But the team had not learned about the problem. Once they learned the problem, when there was a shared understanding, the development velocity changed unprecedentedly. The first three months were actually a learning phase that changed the way the team understood about the feature. Once learnt, their commitment and understanding of how to build the software had drastically changed. If we had called this phase as a learning phase explicitly, the organizational friction would have been much lower. The team psychology would have been different. We would have made different technical choices (simpler, easier to change). We may not have taken that whole 3 months to achieve the understanding and the architecture would have emerged without the frustration.</p>
+<p>This also aligns with the &lsquo;Monolith First&rsquo; principle - teams need to learn boundaries before committing. Rigid adherence to any architectural pattern or decision without explicit learning prevents the co-evolution of teams and systems that produce satisfactory software.</p>
+<p><strong>What if we acknowledged that software exists in different states of team&rsquo;s understanding or learning - not like &lsquo;development&rsquo; then &lsquo;production,&rsquo; but states based on how well we grasp the problem we&rsquo;re solving?</strong> Certainly, the entire application cannot be in learning state forever. But could we have different parts at different levels of certainty - some we&rsquo;re learning, some stable, some foundational?</p>
+<p>I call this Adaptive Architecture (though the name matters much less than the concept right now). It has three distinct zones within your solution space:</p>
+<ol>
+<li>
+<p><strong>Learning Zone</strong> - Where teams are discovering the problem</p>
+</li>
+<li>
+<p><strong>Stable Zone</strong> - Where understanding is proven and patterns are formalized</p>
+</li>
+<li>
+<p><strong>Non-negotiable Zone</strong> - Where aspects that are foundational and cannot be traded off lives</p>
+</li>
+</ol>
+<p>Each zone has different rules, different quality bars, and different expectations. The key is making these zones explicit and providing clear criteria for moving between them.</p>
+<p><img src="/images/2026-01-09-1.png" alt=""></p>
+<h2 id="learning-zone">Learning Zone</h2>
+<p>The Learning Zone is where teams discover what they will actually building. The priority is for the team to learn, and build the simplest thing that can teach you about the problem.  Product and engineering work closely, defining success criteria before writing code: What needs to be true for this to work? What signals will tell us if it&rsquo;s working?</p>
+<p>Don&rsquo;t sacrifice quality, testability, or observability. Instead sacrifice architectural purity, code coverage targets, and fitting into existing patterns. Write behavioural tests that capture what the feature/capability does, not how it does it. These tests are important and become your safety net for refactoring or rewriting later. Use CUPID or light weight patterns. Don&rsquo;t try to abstract. Instead make your tests be simple, readable and overall - show that you are learning the expected behaviour.</p>
+<p>There is only one goal in this phase - learn - for both product and engineering. This phase is over once the code is deployed into production and there is feedback about how it is working. Gather signals. If the implementation feels wrong, rewrite it. If the feature isn&rsquo;t valuable, delete it. You haven&rsquo;t committed yet.</p>
+<h2 id="promotion-gate">Promotion Gate</h2>
+<p>Once a feature proves its value in production, it goes through a promotion gate—a joint ritual between product and engineering. The questions are simple: Did we achieve the goals / expectations? Can we articulate the problem clearly? Can we name or rename concepts without ambiguity? Has the team built a shared mental model? Some of these are measurable, and some are not. And that is fine.</p>
+<p>If the answer is yes, refactor or rewrite it into the Stable Zone. The behavioural tests from Learning become your safety net - if they still pass, you understand the behaviour. If they break, you missed something. Tests may need minor adjustments but a complete rewrite of tests means that you did not understand the behaviour.</p>
+<p>Not everything gets promoted either. Failed experiments are removed and those do not touch the stable zone. Experiments that worked but need a different approach get rewritten—cheaply, because you haven&rsquo;t committed to the architecture yet. Only features that prove their value earn the investment in proper patterns.</p>
+<h2 id="stable-zone">Stable Zone</h2>
+<p>The Stable Zone is where proven features live. Here, architectural patterns matter. SOLID principles make sense because you know what should be open/closed. DDD tactical patterns work because you&rsquo;ve learned the actual entities. Bounded contexts can be formalized because you discovered where natural seams are.</p>
+<p>Code here has proper structure, documentation, and fits the broader architecture. Changes are deliberate and well-tested. The quality bar is high because this code has earned the right to stay.</p>
+<p>Features in the Learning Zone can depend on Stable Zone code, but never the reverse. Stable code cannot depend on Learning Zone experiments—that would make it unstable.</p>
+<p>If a Stable Zone feature needs significant change, it returns to the Learning Zone first. You&rsquo;re learning again, so treat it as uncertain. Feature flags and evolutionary architecture patterns make this transition safe—the stable version keeps running while you experiment with the new approach.</p>
+<h2 id="non-negotiable-zone">Non-negotiable Zone</h2>
+<p>The Non-negotiable Zone is where the platform lives. Infrastructure, observability, authentication, deployment pipelines, feature flags, monitoring - the foundational aspects both other zones depend on. This is also the set of foundational decisions that the team has to make and carry.</p>
+<p>The quality bar here is also different: resilience, redundancy, careful change management, peer reviews. Changes are infrequent and heavily scrutinized. In Team Topologies terms, this is platform team territory - providing capabilities as a service to product teams.</p>
+<p>This zone doesn&rsquo;t learn about the domain. It enables learning.</p>
+<h2 id="closing-notes">Closing notes</h2>
+<p>This extends the principles from my earlier essay on <a href="https://akdev.blog/empathetic-systems-designing-systems-for-human-decision-making">Empathetic Systems</a>, where I argued for designing systems around human decision-making and psychological safety. Adaptive Architecture is how to operationalize those principles - giving teams explicit structures that acknowledge uncertainty, validate learning, and remove the burden of premature commitment.</p>
+<p>Most of my regret for the software systems that I built accumulated from knowledge gained after deployment, when I&rsquo;d already committed to decisions that weren&rsquo;t easy to revert. Adaptive Architecture is a framework that structures delayed decision-making for teams building under uncertainty. If your team is churning on decisions, the zones and language might help.</p>
+<p>To the purist in you, this is not a new architecture. It&rsquo;s more of a meta-architecture or an architectural decision-making framework that codifies patterns I&rsquo;ve observed across projects. When teams had explicit permission to learn before committing, delivery improved and regret decreased.</p>
+<p>If you try this, even with just one feature, I&rsquo;d welcome your feedback. What worked? What friction did you hit? I&rsquo;m developing reference implementations and refining the framework based on real use.</p>
+<p>In the next post, I hope to show you an example using Java and Spring Boot.</p>

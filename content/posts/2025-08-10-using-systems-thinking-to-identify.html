@@ -1,0 +1,291 @@
+<!--
+title: Using Systems Thinking to Identify Stocks, Flows, Feedback and Blast Radius
+date: 2025-08-10T21:40:46-05:00
+slug: using-systems-thinking-to-identify
+tags: systems-thinking, architecture
+-->
+<h3 id="using-systems-thinking-to-identify-stocks-flows-feedback-and-blast-radius">Using Systems Thinking to Identify Stocks, Flows, Feedback and Blast Radius</h3>
+<h3 id="introduction-software-as-living-systems">Introduction: Software as Living Systems</h3>
+<p>In 1958, mathematician John Wilder Tukey used the term <em>software</em> in print, distinguishing written instructions from physical hardware (Tukey, <em>American Mathematical Monthly</em>, Jan. 1958). Whether he coined the term or simply popularized it is still debated, but the shift it represented is undisputed.</p>
+<p>In the decades since, software has expanded far beyond that definition. Today it is a complex web of languages, frameworks, processes, and increasingly, machine intelligence. It is no longer just a technical artifact; it&rsquo;s an evolving socio-technical ecosystem where people and technology constantly shape each other.</p>
+<p>Many have tried to narrate and explain the process of building software. This post takes a different lens: systems thinking. I want to show how software, at its core, behaves like a living system and how understanding it through a systems thinking lens can help us see both technical and human complexity more clearly.</p>
+<p>I lean here on foundational systems thinking work: Donella Meadows&rsquo; <em>Thinking in Systems</em> (2008) for the language of stocks, flows, and feedback. My goal isn&rsquo;t to re-teach their work, I am adapting it into the concepts of software.</p>
+<h3 id="the-systems-thinking-vocabulary">The Systems Thinking Vocabulary</h3>
+<p>Here are the key systems thinking terms that I am using in this post.</p>
+<table>
+  <thead>
+      <tr>
+          <th><strong>Term</strong></th>
+          <th><strong>Description</strong></th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td><strong>Stock</strong></td>
+          <td>An accumulation of something that represents the memory or state of a system; it changes only via flows.</td>
+      </tr>
+      <tr>
+          <td><strong>Flow</strong></td>
+          <td>The rate of change that increases or decreases a stock over time; only flows change stocks.</td>
+      </tr>
+      <tr>
+          <td><strong>Inflow</strong></td>
+          <td>A flow that increases a stock.</td>
+      </tr>
+      <tr>
+          <td><strong>Outflow</strong></td>
+          <td>A flow that decreases a stock.</td>
+      </tr>
+      <tr>
+          <td><strong>Source</strong></td>
+          <td>A point outside the system boundary from which a flow originates.</td>
+      </tr>
+      <tr>
+          <td><strong>Sink</strong></td>
+          <td>A point outside the system boundary where a flow terminates.</td>
+      </tr>
+      <tr>
+          <td><strong>Transient Flow</strong></td>
+          <td>An action that occurs and completes without changing stocks within your system boundary (e.g., send email to external provider). <strong>In reality, software always leaves traces, but these effects occur outside the system we&rsquo;re analyzing.</strong></td>
+      </tr>
+      <tr>
+          <td><strong>Process</strong></td>
+          <td>The mechanism that transforms inputs and influences flows acting on stocks.</td>
+      </tr>
+      <tr>
+          <td><strong>Feedback Loop</strong></td>
+          <td>A structure where outputs feed back as inputs, influencing future actions (reinforcing or balancing).</td>
+      </tr>
+      <tr>
+          <td><strong>Balancing Feedback Loop</strong></td>
+          <td>A goal-seeking loop that counteracts deviation to stabilize a stock near a target.</td>
+      </tr>
+      <tr>
+          <td><strong>Reinforcing Feedback Loop</strong></td>
+          <td>A loop that amplifies change, producing exponential growth or decay.</td>
+      </tr>
+      <tr>
+          <td><strong>Delay</strong></td>
+          <td>The time it takes for information in a feedback loop to be processed and acted upon. Delays can destabilize systems.</td>
+      </tr>
+  </tbody>
+</table>
+<h3 id="from-bathtubs-to-a-systems-perspective">From Bathtubs to a Systems Perspective</h3>
+<p>Let&rsquo;s start with a classic Systems Thinking example: a bathtub. The water in the tub is the <strong>stock</strong>. The faucet creates an <strong>inflow</strong>. You, watching the water level and adjusting the faucet, are a <strong>feedback loop</strong>. The float in a toilet tank that automatically shuts off the water is a <strong>balancing feedback loop</strong>, maintaining a stable water level. You, feeling relaxed listening to the sound of water and increasing the flow, would create a <strong>reinforcing feedback loop</strong>. The drain creates an <strong>outflow</strong>.</p>
+<p>Now, let&rsquo;s apply this same thinking to software. At its simplest, software takes an input, processes it, and produces an output. Let&rsquo;s make this specific: software that accepts a user input and sends an email. This &ldquo;Send Email&rdquo; action is a <strong>transient flow</strong> - it happens once, leaves your system boundary, and creates no memory within your system.</p>
+<pre tabindex="0"><code class="language-mermaid" data-lang="mermaid">graph LR
+    A[(&#34;User Input&lt;br/&gt;(Source)&#34;)] --&gt; B[&#34;Software Process&#34;]
+    B --&gt; C[(&#34;Email Provider&lt;br/&gt;(Sink)&#34;)]
+</code></pre><p><strong>A Note on Diagram Conventions</strong>: The diagrams in this post follow standard systems thinking notation. Here&rsquo;s what the symbols mean:</p>
+<ul>
+<li><strong>Cylinders</strong> represent <strong>stocks</strong> - places where things accumulate (data, requests, resources)</li>
+<li><strong>Rectangles</strong> represent <strong>processes</strong> - activities that transform inputs or control flows</li>
+<li><strong>Solid arrows</strong> show <strong>material flows</strong> - actual movement that changes stock levels</li>
+<li><strong>Dotted arrows</strong> show <strong>information flows</strong> - feedback that influences decisions but doesn&rsquo;t directly change stocks</li>
+<li><strong>Sources and sinks</strong> (shown outside the system boundary) represent external inputs and outputs</li>
+</ul>
+<p>The key insight is separating what flows (materials, data, work) from what informs (measurements, signals, feedback). A database getting new records is a material flow. A monitoring system reading CPU usage to decide whether to scale is an information flow.</p>
+<pre tabindex="0"><code class="language-mermaid" data-lang="mermaid">graph TD
+    subgraph &#34;Diagram Legend&#34;
+        Stock[(&#34;Stock&lt;br/&gt;(Accumulation)&#34;)]
+        Process[&#34;Process&lt;br/&gt;(Transformation)&#34;]
+        Source[(&#34;Source&lt;br/&gt;(External Input)&#34;)]
+        Sink[(&#34;Sink&lt;br/&gt;(External Output)&#34;)]
+        
+        Stock --&gt;|&#34;Material Flow&lt;br/&gt;(Changes Stock)&#34;| Process
+        Stock -.-&gt;|&#34;Information Flow&lt;br/&gt;(Feedback)&#34;| Process
+    end
+    
+    style Stock fill:#ffeb3b
+    style Process fill:#e3f2fd
+    style Source fill:#e8f5e8
+    style Sink fill:#fce4ec
+</code></pre><h3 id="adding-memory-your-first-stock">Adding Memory: Your First Stock</h3>
+<p>Next, let&rsquo;s add memory. A database is the perfect tool for the job. Our software uses a database to save user data. This action creates an <strong>inflow</strong> that increases the number of user records in the database. This is our system&rsquo;s first <strong>stock</strong> - an accumulation of memory.</p>
+<p>Let&rsquo;s give the user an option to delete their data, which is an <strong>outflow</strong>. This triggers a flow that removes a record from our database stock.</p>
+<pre tabindex="0"><code class="language-mermaid" data-lang="mermaid">graph TD
+    subgraph &#34;System Boundary&#34;
+        direction TB
+        UserCreate[(&#34;User Input Create&lt;br/&gt;(Source)&#34;)] --&gt; Software[&#34;Software Process&#34;]
+        UserDelete[(&#34;User Input Delete&lt;br/&gt;(Source)&#34;)] --&gt; Software
+        
+        Software --&gt;|&#34;Add Record&lt;br/&gt;(Inflow)&#34;| DB[(&#34;User Database&lt;br/&gt;Stock&#34;)]
+        Software --&gt;|&#34;Remove Record&lt;br/&gt;(Outflow)&#34;| DB
+        
+        Software --&gt; EmailSink[(&#34;Email Provider&lt;br/&gt;(Sink)&#34;)]
+    end
+    
+    style DB fill:#ffeb3b
+    style Software fill:#e3f2fd
+</code></pre><h3 id="environmental-context">Environmental Context</h3>
+<p>Software never runs in a vacuum. The environment - hardware, operating systems, networks - introduces its own triggers, like interrupts or errors. Let&rsquo;s consider that our software just logs the interrupts. This introduces a second stock: a <strong>log file</strong>. An OS interrupt triggers an inflow that writes to this log, increasing its size.</p>
+<pre tabindex="0"><code class="language-mermaid" data-lang="mermaid">graph TD
+    subgraph &#34;System Boundary&#34;
+        direction TB
+        UserCreate[(&#34;User Create&lt;br/&gt;(Source)&#34;)] --&gt; Software[&#34;Software Process&#34;]
+        UserDelete[(&#34;User Delete&lt;br/&gt;(Source)&#34;)] --&gt; Software
+        OSInterrupt[(&#34;OS Interrupt&lt;br/&gt;(Source)&#34;)] --&gt; Software
+        
+        Software --&gt;|&#34;Add Record&lt;br/&gt;(Inflow)&#34;| UserDB[(&#34;User Database&lt;br/&gt;Stock&#34;)]
+        Software --&gt;|&#34;Remove Record&lt;br/&gt;(Outflow)&#34;| UserDB
+        
+        Software --&gt;|&#34;Write Log&lt;br/&gt;(Inflow)&#34;| LogFile[(&#34;Log File&lt;br/&gt;Stock&#34;)]
+        
+        Software --&gt; EmailSink[(&#34;Email Provider&lt;br/&gt;(Sink)&#34;)]
+    end
+    
+    style UserDB fill:#ffeb3b
+    style LogFile fill:#ffeb3b
+    style Software fill:#e3f2fd
+</code></pre><h3 id="the-first-feedback-loop-self-regulation">The First Feedback Loop: Self-Regulation</h3>
+<p>Whenever a new stock appears in a system, I immediately start looking for the feedback loop. <strong>Who or what will react to the level of this stock</strong>?</p>
+<p>In this case, the log file is limited by disk space. If it grows too large, it can crash the application. To prevent this, the software must regulate itself using a <strong>balancing feedback loop</strong>. It monitors the log size and, upon reaching a threshold, triggers a rotation - an <strong>outflow</strong> that reduces the stock.</p>
+<pre tabindex="0"><code class="language-mermaid" data-lang="mermaid">graph TD
+    subgraph &#34;System Boundary&#34;
+        direction TB
+        UserCreate[(&#34;User Create&lt;br/&gt;(Source)&#34;)] --&gt; Software[&#34;Software Process&#34;]
+        UserDelete[(&#34;User Delete&lt;br/&gt;(Source)&#34;)] --&gt; Software
+        OSInterrupt[(&#34;OS Interrupt&lt;br/&gt;(Source)&#34;)] --&gt; Software
+        
+        Software --&gt;|&#34;Add Record&lt;br/&gt;(Inflow)&#34;| UserDB[(&#34;User Database&lt;br/&gt;Stock&#34;)]
+        Software --&gt;|&#34;Remove Record&lt;br/&gt;(Outflow)&#34;| UserDB
+        
+        Software --&gt;|&#34;Write Log&lt;br/&gt;(Inflow)&#34;| LogFile[(&#34;Log File&lt;br/&gt;Stock&#34;)]
+        LogFile -.-&gt;|&#34;Size Info&#34;| LogRotator[&#34;Log Rotation Process&#34;]
+        LogRotator --&gt;|&#34;Rotate/Delete&lt;br/&gt;(Outflow)&#34;| LogFile
+        
+        Software --&gt; EmailSink[(&#34;Email Provider&lt;br/&gt;(Sink)&#34;)]
+    end
+    
+    style UserDB fill:#ffeb3b
+    style LogFile fill:#ffeb3b
+    style Software fill:#e3f2fd
+</code></pre><p>What began as a simple system for managing user data has now evolved. The software&rsquo;s primary function, handling user input, inadvertently created a secondary requirement: a self-regulating system to manage the logs generated by its own operation.</p>
+<p>This is where things get complicated. Logs are for the humans in the system. When rotation fails or lags, the application may keep running, but the cost shows up in human effort. The <strong>delay</strong> between when a log fills up and when it&rsquo;s rotated can lead to slow searches, delayed alerts, and missing context during an incident.</p>
+<p>Once I find a feedback loop, the next question I ask is: <strong>where are the delays, and what is their impact?</strong> A delay in the log rotation loop pushes the cost onto humans first.</p>
+<h3 id="a-quick-look-at-reinforcing-loops">A Quick Look at Reinforcing Loops</h3>
+<p>While our examples so far have been about stabilization, systems can also have loops that amplify change. Imagine we add a feature where each new user can invite three friends. This creates a <strong>reinforcing feedback loop</strong>. The more users we have, the more new users are invited, leading to exponential growth in our &ldquo;Users&rdquo; stock. This is a virtuous cycle, but reinforcing loops can also be vicious. Think of a server under high load that starts failing requests, which causes clients to retry, which increases the load even more, leading to a complete crash.</p>
+<pre tabindex="0"><code class="language-mermaid" data-lang="mermaid">graph LR
+    subgraph &#34;System Boundary&#34;
+        Users[(&#34;Users&lt;br/&gt;Stock&#34;)] -.-&gt;|&#34;User Count Info&#34;| InviteProcess[&#34;Invitation Process&#34;]
+        InviteProcess --&gt;|&#34;Generate Invites&lt;br/&gt;(Flow)&#34;| Invites[(&#34;Pending Invites&lt;br/&gt;Stock&#34;)]
+        Invites --&gt;|&#34;Accept Invites&lt;br/&gt;(Flow)&#34;| Users
+    end
+    
+    ExternalUsers[(&#34;External Users&lt;br/&gt;(Source)&#34;)] --&gt; Invites
+    
+    style Users fill:#4caf50
+    style Invites fill:#ff9800
+</code></pre><h3 id="evolution-under-pressure-adding-queues">Evolution Under Pressure: Adding Queues</h3>
+<p>Now, let&rsquo;s watch our system evolve under pressure. Traffic is spiking, and while the database holds up, sending emails synchronously is too slow. Users are noticing failures. A common solution is to add a queue, a choice that introduces a new stock and a different class of feedback.</p>
+<p>What was once a simple transient flow now becomes a system with a new stock to manage:</p>
+<pre tabindex="0"><code class="language-mermaid" data-lang="mermaid">graph TD
+    subgraph &#34;System Boundary&#34;
+        direction TB
+        UserClick[(&#34;User Click&lt;br/&gt;(Source)&#34;)] --&gt; WebServer[&#34;Web Server Process&#34;]
+        
+        WebServer --&gt;|&#34;Enqueue&lt;br/&gt;(Inflow)&#34;| EmailQueue[(&#34;Email Queue&lt;br/&gt;Stock&#34;)]
+        
+        EmailQueue --&gt;|&#34;Dequeue&lt;br/&gt;(Outflow)&#34;| EmailWorker[&#34;Email Worker Process&#34;]
+    end
+    
+    EmailWorker --&gt; EmailProvider[(&#34;Email Provider&lt;br/&gt;(Sink)&#34;)]
+    
+    style EmailQueue fill:#ffeb3b
+    style EmailWorker fill:#e3f2fd
+</code></pre><p>This new stock forces us to ask new questions about potential feedback loops. What happens when there&rsquo;s a delay? The queue will back up. Do we need autoscaling to handle it? What&rsquo;s our plan if the email provider is slow or the network fails?</p>
+<p>This leads to a crucial fourth question - <strong>what&rsquo;s the blast radius?</strong> Please note that this is not a traditional systems thinking term. <strong>Blast radius</strong> refers to the <em>scope and extent of impact when a system component fails, changes, or is compromised - encompassing all users, processes, systems, and business functions that would be directly or indirectly affected</em>. This question forces us to map the scope of impact and see the connected systems and human lives that depend on our decisions.</p>
+<blockquote>
+<p><strong>Note</strong> - I spend considerable time on this question because making the invisible humans visible is one of the toughest challenges in system design. It&rsquo;s easy to see the technical components - databases, queues, servers - but the humans affected by our technical decisions often remain hidden until something goes wrong.</p>
+</blockquote>
+<h3 id="putting-systems-thinking-into-practice">Putting Systems Thinking into Practice</h3>
+<p>You can ask yourself, pair or team these four questions whenever you design, change, or troubleshoot your system:</p>
+<ol>
+<li><strong>What are the stocks?</strong> Identify every place where information or work accumulates.</li>
+<li><strong>How are they regulated?</strong> Find the feedback loops - both automated and human - that watch these stocks and try to keep them in balance.</li>
+<li><strong>Where are the delays?</strong> Pinpoint where the information in those feedback loops could be slow to arrive or act upon. That&rsquo;s where you&rsquo;ll find your most important work.</li>
+<li><strong>What&rsquo;s the blast radius?</strong> Map the scope of impact when this system fails or changes - which users, teams, processes, and downstream systems will be affected.</li>
+</ol>
+<h3 id="a-practical-example-spike-in-web-traffic">A Practical Example: Spike in Web Traffic</h3>
+<p>This system is a web application that&rsquo;s suddenly getting more traffic than expected. It accepts HTTP requests, has a database, and manages user session data.</p>
+<pre tabindex="0"><code class="language-mermaid" data-lang="mermaid">graph TD
+    subgraph &#34;System Boundary&#34;
+        direction TB
+        
+        %% Main stocks
+        CPU[(&#34;CPU Usage&lt;br/&gt;Stock&#34;)]
+        ServerPool[(&#34;Server Pool&lt;br/&gt;Stock&#34;)]
+        DBConns[(&#34;DB Connections&lt;br/&gt;Stock&#34;)]
+        ErrorRate[(&#34;Error Rate&lt;br/&gt;Stock&#34;)]
+        
+        %% Control processes
+        Autoscaler[&#34;Autoscaler&lt;br/&gt;Process&#34;]
+        ConnPooler[&#34;Connection Pooler&lt;br/&gt;Process&#34;]
+        CircuitBreaker[&#34;Circuit Breaker&lt;br/&gt;Process&#34;]
+        
+        %% Feedback loops (information flows)
+        CPU -.-&gt;|&#34;High CPU Info&#34;| Autoscaler
+        Autoscaler --&gt;|&#34;Add Servers&lt;br/&gt;(Inflow)&#34;| ServerPool
+        ServerPool -.-&gt;|&#34;More Capacity Info&#34;| CPU
+        
+        DBConns -.-&gt;|&#34;High Usage Info&#34;| ConnPooler
+        ConnPooler --&gt;|&#34;Limit Connections&lt;br/&gt;(Outflow)&#34;| DBConns
+        
+        ErrorRate -.-&gt;|&#34;High Error Info&#34;| CircuitBreaker
+        CircuitBreaker --&gt;|&#34;Block Requests&lt;br/&gt;(Outflow)&#34;| ErrorRate
+    end
+    
+    %% External sources
+    Traffic[(&#34;Web Traffic&lt;br/&gt;(Source)&#34;)] --&gt; CPU
+    Traffic --&gt; DBConns
+    Traffic --&gt; ErrorRate
+    
+    style CPU fill:#f44336
+    style ServerPool fill:#4caf50
+    style DBConns fill:#2196f3
+    style ErrorRate fill:#ff9800
+    style Autoscaler fill:#e3f2fd
+    style ConnPooler fill:#e3f2fd
+    style CircuitBreaker fill:#e3f2fd
+</code></pre><p><strong>Question 1: What are the stocks?</strong></p>
+<ul>
+<li>HTTP request queue (connection pool)</li>
+<li>Database connections pool</li>
+<li>Memory usage (heap, cache)</li>
+<li>CPU utilization</li>
+<li>Disk space (logs, temp files, database)</li>
+<li>User session data</li>
+</ul>
+<p><strong>Question 2: How are they regulated?</strong></p>
+<ul>
+<li>Load balancer distributes requests (balancing loop)</li>
+<li>Connection pool limits concurrent database access (balancing loop)</li>
+<li>Garbage collector manages memory (balancing loop)</li>
+<li>Log rotation prevents disk overflow (balancing loop)</li>
+<li>Auto-scaling adds servers when CPU is high (balancing loop)</li>
+<li>Circuit breakers trip when error rates spike (balancing loop)</li>
+</ul>
+<p><strong>Question 3: Where are the delays?</strong></p>
+<ul>
+<li>Auto-scaling taking time to provision new instances</li>
+<li>Database connection recovery after a failure takes a few seconds</li>
+<li>Cache warming after deployment takes several minutes</li>
+<li>Log analysis during an incident requires manual searching</li>
+<li>Memory leaks accumulate slowly, then crash suddenly</li>
+</ul>
+<p><strong>Question 4: What&rsquo;s the blast radius?</strong></p>
+<ul>
+<li>Users can&rsquo;t reset passwords or receive account confirmations (direct user impact)</li>
+<li>Support team overwhelmed with &ldquo;missing email&rdquo; tickets (operational team impact)</li>
+<li>Marketing campaigns fail silently, skewing conversion metrics (business process impact)</li>
+<li>Security alerts don&rsquo;t reach on-call engineers (critical system impact)</li>
+</ul>
+<h3 id="conclusion-the-technical-foundation">Conclusion: The Technical Foundation</h3>
+<p>These questions and their answers help uncover the stocks, flows, feedback loops, and delays in your system&rsquo;s technical architecture. You can start asking them during the design phase. I find this perspective creates a better catalyst for discussions - we tend to get stuck on implementation details and miss the bigger dynamics at play.</p>
+<p>It&rsquo;s also effective for making architectural trade-offs explicit. When you bring a systems perspective to the table, the conversation changes. It forces different questions and moves the team from low-level concerns to the larger forces shaping system behaviour.</p>
+<p>While this post tries to show the technical interplay in systems, a stronger system - humans - are embedded throughout as designers, operators, and decision-makers. They have their own stocks (knowledge, capacity, trust), flows (learning, communication, burnout), and feedback loops (code reviews, incident responses, performance evaluations).</p>
+<p>The human systems often have longer delays, more complex dynamics, and ultimately determine whether our technical designs succeed or fail in practice. A perfectly designed auto-scaling system is useless if the team doesn&rsquo;t understand how to configure it, or if the organizational culture punishes the temporary slowdowns that come with scaling events.</p>
+<p><strong>My recommendation for now</strong>: Start with the next feature you&rsquo;re building or the current problem you&rsquo;re debugging. Draw a simple diagram of the technical system. Ask the four questions. Identify new or changing stocks. Look for the feedback loops. Identify the delays. Map the blast radius. See if it gives you a new perspective on the technical challenges.</p>
+<p>But as you do this, pay attention to the human decisions, delays, and feedback loops you encounter. Notice where knowledge gets stuck, where communication breaks down, where good technical designs meet organizational reality. Those observations will be crucial for the next layer of systems thinking we&rsquo;ll explore.</p>
+<p>In my next post, we&rsquo;ll apply this framework to the human and organizational dynamics that surround our technical systems. We&rsquo;ll discover that the most persistent problems in software often aren&rsquo;t in the code - they&rsquo;re in the human systems that create, operate, and evolve that code.</p>
+<p>Good luck!</p>
