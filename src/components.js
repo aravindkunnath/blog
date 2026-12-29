@@ -1,7 +1,8 @@
 // Filtering, pagination and the woven threads. Without JavaScript every entry
 // stays listed and tag links go to the /categories/<tag>/ pages.
-const COLOURS = ['#46688c', '#5d7a68', '#8c4a5a', '#8a6420', '#6b5b8a'];
-const MORE = '#636b7c';
+// Defined in site.css so they follow the theme.
+const COLOURS = [1, 2, 3, 4, 5].map((n) => `var(--thread-${n})`);
+const MORE = 'var(--thread-more)';
 const tagUrl = (t) => `/categories/${t}/`;
 
 const el = (tag, attrs = {}, ...children) => {
@@ -155,3 +156,31 @@ class PostList extends HTMLElement {
 customElements.define('tag-filter', TagFilter);
 customElements.define('post-pager', PostPager);
 customElements.define('post-list', PostList);
+
+// Light or dark: follows the system until the reader picks one.
+const root = document.documentElement;
+const systemDark = matchMedia('(prefers-color-scheme: dark)');
+const isDark = () => (root.dataset.theme ? root.dataset.theme === 'dark' : systemDark.matches);
+const themeButton = document.querySelector('.theme-toggle');
+const label = () => { themeButton.textContent = isDark() ? 'Light' : 'Dark'; themeButton.setAttribute('aria-label', `Switch to ${themeButton.textContent.toLowerCase()} mode`); };
+themeButton.addEventListener('click', () => {
+  root.dataset.theme = isDark() ? 'light' : 'dark';
+  try { localStorage.setItem('theme', root.dataset.theme); } catch {}
+  label();
+});
+systemDark.addEventListener('change', label);
+label();
+themeButton.hidden = false;
+
+// Distraction free reading, on entries only. Escape leaves it.
+const focusButton = document.querySelector('.focus-toggle');
+if (focusButton) {
+  const focus = (on) => {
+    root.toggleAttribute('data-focus', on);
+    focusButton.setAttribute('aria-pressed', String(on));
+    focusButton.textContent = on ? 'Exit focus' : 'Focus';
+  };
+  focusButton.addEventListener('click', () => focus(!root.hasAttribute('data-focus')));
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && root.hasAttribute('data-focus')) focus(false); });
+  focusButton.hidden = false;
+}

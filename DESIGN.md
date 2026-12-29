@@ -27,7 +27,7 @@ Locked by the owner on 2026-12-29. Source of truth for values: `src/site.css`.
 A weaving draft: tags are vertical warp threads, entries are horizontal weft rows, and a coloured knot marks where an entry belongs to a tag. Calm, soothing, inviting to read.
 
 ## Colors
-Pale blue-grey ground with indigo ink. Dyed thread colours are used for tags only. A tag's colour follows its rank by use, so it is the same on every view.
+Pale blue-grey ground with indigo ink. Dark mode is a deep indigo ground with pale ink and lighter thread colours; it follows the system until the reader picks one. Dyed thread colours are used for tags only. A tag's colour follows its rank by use, so it is the same on every view.
 
 ## Typography
 Alegreya for titles and reading; Alegreya Sans for navigation, tags and dates. Reading column 68ch.
@@ -36,6 +36,7 @@ Alegreya for titles and reading; Alegreya Sans for navigation, tags and dates. R
 - **Loom** (1024px and wider only): five threads plus a grey "more" thread. Unfiltered, the five most used tags; filtered, the chosen tag then those most often beside it. Short notes get a thin weft, longer posts a thick one.
 - **Tag list, entry row, pager:** plain links, enhanced by `src/components.js`.
 - **Reading column:** no threads or decoration behind text.
+- **Theme and focus buttons:** outlined, text only. Focus (entries only) leaves the title, date and body, centred; Escape or the fixed button exits.
 
 ## Do's and Don'ts
 - Do keep tags available as text; threads are a second way in, never the only one.

@@ -1,9 +1,10 @@
 /* Woven threads. See DESIGN.md. */
-:root{--ground:#e6ebee;--ink:#1f2c4d;--soft:#46506b;--rule:#c3ccd4;--code:#dbe2e8;--loom:300px;--thread:44px}
+:root{color-scheme:light dark;--ground:light-dark(#e6ebee,#151a29);--ink:light-dark(#1f2c4d,#e0e5f0);--soft:light-dark(#46506b,#a9b2c7);--rule:light-dark(#c3ccd4,#323b52);--code:light-dark(#dbe2e8,#202739);--thread-1:light-dark(#46688c,#8fb0d8);--thread-2:light-dark(#5d7a68,#93b8a1);--thread-3:light-dark(#8c4a5a,#d18fa1);--thread-4:light-dark(#8a6420,#d3a85c);--thread-5:light-dark(#6b5b8a,#b0a0d6);--thread-more:light-dark(#636b7c,#98a2b6);--loom:300px;--thread:44px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{margin:0;padding:0;box-sizing:border-box}
 [hidden]{display:none!important}
 body{background:var(--ground);color:var(--ink);font:18px/1.45 "Alegreya Sans",system-ui,sans-serif;padding:28px clamp(16px,4vw,56px) 56px}
-a{color:inherit;text-underline-offset:4px}a:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:2px}::selection{background:var(--ink);color:#fff}
+a{color:inherit;text-underline-offset:4px}a:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:2px}::selection{background:var(--ink);color:var(--ground)}
 .wrap{max-width:1320px;margin:auto}
 .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 header.site{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
@@ -11,6 +12,9 @@ header.site{display:flex;justify-content:space-between;align-items:center;flex-w
 nav{display:flex;gap:18px;flex-wrap:wrap}
 footer.site{display:flex;flex-wrap:wrap;gap:18px;align-items:center;margin-top:72px;padding-top:20px;border-top:1px solid var(--rule)}
 footer input{font:inherit;color:inherit;background:transparent;border:1px solid var(--soft);border-radius:6px;padding:6px 10px;width:min(300px,100%)}footer input::placeholder{color:var(--soft)}
+
+button{font:inherit;color:inherit;background:none;border:1px solid var(--soft);border-radius:6px;padding:2px 10px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 
 tag-filter{display:block;margin-top:20px}
 tag-filter ul{display:flex;flex-wrap:wrap;gap:4px 20px;list-style:none}
@@ -27,7 +31,7 @@ post-list,post-pager{display:block}
 .row .loom,.heads{display:none}
 post-pager nav{margin-top:28px;font-variant-numeric:tabular-nums}
 post-pager a{display:inline-block;min-width:40px;padding:6px 10px;text-align:center;border-radius:6px}
-post-pager a[aria-current]{background:var(--ink);color:#fff;text-decoration:none}
+post-pager a[aria-current]{background:var(--ink);color:var(--ground);text-decoration:none}
 
 /* The loom is desktop only. */
 @media (min-width:1024px){
@@ -66,3 +70,9 @@ main>.prose{margin-right:auto}
 .byline{display:flex;gap:10px;align-items:center;margin-top:48px}.prose .byline img{margin:0;border-radius:50%}
 .adjacent{justify-content:space-between;border-top:1px solid var(--rule);padding-top:16px;font-size:17px}
 .archive{list-style:none}.prose .archive{padding:0}.archive time{display:inline-block;min-width:4.5em;font-size:16px;color:var(--soft)}
+
+/* Distraction free: only the title and the writing. */
+[data-focus] :is(header.site,footer.site,.prose>.tags,.byline,.adjacent){display:none}
+[data-focus] main>.prose{margin:36px auto 0}
+[data-focus] .focus-toggle{position:fixed;top:12px;right:12px;background:var(--ground)}
+@media (max-width:900px){[data-focus] main>.prose{margin-top:48px}}

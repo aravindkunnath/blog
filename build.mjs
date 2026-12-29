@@ -65,13 +65,14 @@ function layout({ title, main, path }) {
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;0,700;1,400&family=Alegreya+Sans:wght@400;700&display=swap">
 <link rel="stylesheet" href="/site.css">
+<script>try{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch{}</script>
 <script type="module" src="/components.js"></script>
 </head>
 <body>
 <div class="wrap">
 <header class="site">
 <p class="name"><a href="/">${NAME}</a></p>
-<nav aria-label="Main"><a href="/about/">About</a><a href="/archive/">Archive</a></nav>
+<nav aria-label="Main"><a href="/about/">About</a><a href="/archive/">Archive</a><button type="button" class="theme-toggle" hidden></button></nav>
 </header>
 <main>
 ${main}
@@ -111,7 +112,7 @@ ${(tag ? shown : posts).map(row).join('\n')}
 function article(p, newer, older) {
   return `<article class="prose">
 <h1>${esc(p.title)}</h1>
-<p class="meta"><time datetime="${p.date}">${p.day}</time> · ${p.length}</p>
+<p class="meta"><time datetime="${p.date}">${p.day}</time> · ${p.length} <button type="button" class="focus-toggle" aria-pressed="false" hidden>Focus</button></p>
 ${p.tags.length ? `<p class="tags">${tagLinks(p.tags)}</p>` : ''}
 ${p.body}
 <p class="byline"><img src="/images/avatar.jpg" width="48" height="48" alt=""> ${NAME}</p>
